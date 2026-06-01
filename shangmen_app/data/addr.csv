@@ -1,0 +1,4 @@
+addr_id,user_id,name,phone,province,city,district,detail,is_default,created_at,updated_at
+ADDR20260509BE0218A3,guest,Test User,13800000000,广东省,深圳市,南山区,1栋1单元101,1,2026-05-09 20:49:07,2026-05-09 20:49:07
+ADDR20260509CC5FF55F,guest,测试用户,13800138000,广东省,深圳市,南山区,详细地址,0,2026-05-09 21:23:31,2026-05-09 21:23:31
+ADDR202605096CDD27F0,guest,樊亦婷,15192737353,a,b,c,e,0,2026-05-09 21:28:21,2026-05-09 21:28:21

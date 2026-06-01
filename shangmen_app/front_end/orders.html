@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的订单</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <link rel="stylesheet" href="components/modal.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #48bb78;
+            --warning-color: #ed8936;
+            --danger-color: #fc8181;
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --text-muted: #a0aec0;
+            --bg-light: #f7fafc;
+            --bg-white: #ffffff;
+            --border-color: #e2e8f0;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-light);
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            padding: 16px 20px;
+            padding-top: calc(16px + env(safe-area-inset-top));
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .back-btn {
+            width: 36px; height: 36px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 18px;
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.3); }
+        .header-title { color: white; font-size: 18px; font-weight: 600; }
+        .main-content {
+            padding: 20px;
+            padding-top: calc(70px + env(safe-area-inset-top));
+            padding-bottom: 100px;
+        }
+        .tabs-container {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            padding: 4px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .tabs {
+            display: flex;
+            justify-content: space-around;
+        }
+        .tab-item {
+            flex: 1;
+            padding: 12px 8px;
+            text-align: center;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .tab-item.active {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+        }
+        .tab-item i { font-size: 18px; }
+        .tab-item span { font-size: 12px; font-weight: 500; }
+        .tab-item.active span { font-weight: 600; }
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+        }
+        .loading-spinner {
+            width: 40px; height: 40px;
+            border: 3px solid rgba(102, 126, 234, 0.2);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 16px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loading-text { color: var(--text-muted); font-size: 14px; }
+        .error-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 60px 20px;
+        }
+        .error-icon {
+            width: 60px; height: 60px;
+            background: rgba(252, 129, 129, 0.1);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--danger-color);
+            font-size: 28px;
+            margin-bottom: 16px;
+        }
+        .error-text { color: var(--text-secondary); font-size: 14px; margin-bottom: 16px; }
+        .retry-btn {
+            padding: 10px 24px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .retry-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); }
+        .empty-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 60px 20px;
+        }
+        .empty-icon {
+            width: 60px; height: 60px;
+            background: rgba(160, 174, 192, 0.1);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-muted);
+            font-size: 28px;
+            margin-bottom: 16px;
+        }
+        .empty-text { color: var(--text-muted); font-size: 14px; }
+        .order-list { display: none; }
+        .order-list.active { display: block; }
+        .order-item {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .order-item:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .order-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .order-id { font-size: 13px; color: var(--text-muted); }
+        .order-id span { color: var(--text-secondary); }
+        .order-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .order-status.pending {
+            background: rgba(237, 137, 54, 0.1);
+            color: var(--warning-color);
+        }
+        .order-status.accepted {
+            background: rgba(102, 126, 234, 0.1);
+            color: var(--primary-color);
+        }
+        .order-status.service {
+            background: rgba(237, 137, 54, 0.1);
+            color: var(--warning-color);
+        }
+        .order-status.completed {
+            background: rgba(72, 187, 120, 0.1);
+            color: var(--success-color);
+        }
+        .order-status.cancelled {
+            background: rgba(160, 174, 192, 0.1);
+            color: var(--text-muted);
+        }
+        .order-body { padding: 16px; }
+        .service-info {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        .service-icon {
+            width: 60px; height: 60px;
+            border-radius: var(--radius-md);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+            color: white;
+            flex-shrink: 0;
+        }
+        .service-icon.cooking { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%); }
+        .service-icon.pet { background: linear-gradient(135deg, #4ecdc4 0%, #44a3a0 100%); }
+        .service-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .service-name { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+        .service-meta { font-size: 12px; color: var(--text-muted); }
+        .booking-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 12px 16px;
+            background: var(--bg-light);
+            border-radius: var(--radius-md);
+            margin-bottom: 16px;
+        }
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .info-item i { font-size: 13px; color: var(--text-muted); }
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            border-top: 1px solid var(--border-color);
+        }
+        .order-total {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+        }
+        .total-label { font-size: 13px; color: var(--text-secondary); }
+        .total-price { font-size: 18px; font-weight: 700; color: var(--danger-color); }
+        .order-actions { display: flex; gap: 10px; }
+        .action-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--bg-white);
+            color: var(--text-secondary);
+        }
+        .action-btn.primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border-color: transparent;
+            color: white;
+        }
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .action-btn.primary:hover {
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        .service-data {
+            padding: 12px;
+            background: var(--bg-light);
+            border-radius: var(--radius-sm);
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .service-data-title { font-weight: 600; margin-bottom: 8px; color: var(--text-primary); }
+        .service-data-item { display: flex; justify-content: space-between; margin-bottom: 4px; }
+        .service-data-item:last-child { margin-bottom: 0; }
+        .service-data-label { color: var(--text-muted); }
+        .pull-to-refresh {
+            position: fixed;
+            top: calc(60px + env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 16px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 99;
+            pointer-events: none;
+        }
+        .pull-to-refresh.show { opacity: 1; }
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-white);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 0;
+            padding-bottom: calc(10px + env(safe-area-inset-bottom));
+            box-shadow: 0 -2px 15px rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 20px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+        }
+        .nav-item.active { color: var(--primary-color); }
+        .nav-item i { font-size: 22px; }
+        .nav-item span { font-size: 11px; font-weight: 500; }
+        .nav-item.active span { font-weight: 600; }
+        @media (max-width: 480px) {
+            .main-content { padding: 16px; }
+            .order-header { padding: 12px 14px; }
+            .order-body { padding: 14px; }
+            .service-info { gap: 12px; }
+            .service-icon { width: 50px; height: 50px; font-size: 20px; }
+            .booking-info { gap: 12px; padding: 10px 14px; }
+            .info-item { font-size: 11px; }
+            .order-footer { padding: 12px 14px; }
+            .total-price { font-size: 16px; }
+            .action-btn { padding: 6px 12px; font-size: 12px; }
+        }
+        @media (min-width: 768px) {
+            .main-content { max-width: 500px; margin: 0 auto; }
+            .bottom-nav {
+                max-width: 500px;
+                left: 50%;
+                transform: translateX(-50%);
+                border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="back-btn" onclick="goBack()"><i class="fas fa-arrow-left"></i></div>
+        <span class="header-title">我的订单</span>
+    </div>
+
+    <div class="main-content">
+        <div class="tabs-container">
+            <div class="tabs">
+                <div class="tab-item active" data-tab="all">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span>全部</span>
+                </div>
+                <div class="tab-item" data-tab="pending">
+                    <i class="fas fa-clock"></i>
+                    <span>待接单</span>
+                </div>
+                <div class="tab-item" data-tab="service">
+                    <i class="fas fa-user-check"></i>
+                    <span>服务中</span>
+                </div>
+                <div class="tab-item" data-tab="completed">
+                    <i class="fas fa-check-circle"></i>
+                    <span>已完成</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading-container" id="loadingContainer">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">加载中...</div>
+        </div>
+
+        <div class="error-container" id="errorContainer" style="display: none;">
+            <div class="error-icon"><i class="fas fa-exclamation-circle"></i></div>
+            <div class="error-text">网络错误，请检查网络连接后重试</div>
+            <button class="retry-btn" onclick="loadOrders()">重新加载</button>
+        </div>
+
+        <div class="empty-container" id="emptyContainer" style="display: none;">
+            <div class="empty-icon"><i class="fas fa-inbox"></i></div>
+            <div class="empty-text">暂无订单，快去下单吧！</div>
+        </div>
+
+        <div class="order-list" id="orderList">
+        </div>
+    </div>
+
+    <div class="pull-to-refresh" id="pullToRefresh">下拉刷新</div>
+
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="goHome()">
+            <i class="fas fa-home"></i>
+            <span>首页</span>
+        </div>
+        <div class="nav-item active">
+            <i class="fas fa-shopping-bag"></i>
+            <span>订单</span>
+        </div>
+        <div class="nav-item" onclick="goProfile()">
+            <i class="fas fa-user"></i>
+            <span>我的</span>
+        </div>
+    </div>
+
+    <script>
+        let ordersData = [];
+        let currentTab = 'all';
+        let startY = 0;
+        let currentY = 0;
+        let isRefreshing = false;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initLoginCheck();
+            initTabs();
+            loadOrders();
+            initPullToRefresh();
+        });
+
+        function initLoginCheck() {
+            const token = localStorage.getItem('loginToken');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+        }
+
+        async function loadOrders() {
+            showLoading();
+            hideOtherStates();
+
+            try {
+                const response = await fetch('http://localhost:8000/api/orders');
+                
+                if (!response.ok) {
+                    throw new Error('网络请求失败');
+                }
+
+                const result = await response.json();
+                
+                if (!result.success) {
+                    throw new Error(result.message || '获取订单失败');
+                }
+
+                ordersData = result.data;
+                renderOrders();
+
+                if (ordersData.length === 0) {
+                    showEmpty();
+                } else {
+                    hideLoading();
+                }
+
+            } catch (error) {
+                console.error('加载订单失败:', error);
+                showError();
+            }
+        }
+
+        function initTabs() {
+            const tabs = document.querySelectorAll('.tab-item');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    currentTab = this.dataset.tab;
+                    renderOrders();
+                });
+            });
+        }
+
+        function renderOrders() {
+            const orderList = document.getElementById('orderList');
+            let filteredOrders = ordersData;
+
+            if (currentTab !== 'all') {
+                filteredOrders = ordersData.filter(order => order.order_status === currentTab);
+            }
+
+            if (filteredOrders.length === 0) {
+                if (ordersData.length > 0) {
+                    orderList.innerHTML = '<div class="empty-container" style="display:flex;"><div class="empty-icon"><i class="fas fa-search"></i></div><div class="empty-text">当前状态暂无订单</div></div>';
+                }
+                return;
+            }
+
+            orderList.innerHTML = filteredOrders.map(order => createOrderItem(order)).join('');
+            orderList.style.display = 'block';
+        }
+
+        function getServiceName(type) {
+            const serviceNames = {
+                cooking: '上门做饭',
+                pet: '上门喂宠',
+                plant: '上门浇花',
+                cleaning: '家政保洁',
+                repair: '家电维修',
+                massage: '上门按摩',
+                beauty: '美容美甲',
+                moving: '搬家服务',
+                tutor: '家教辅导'
+            };
+            return serviceNames[type] || '未知服务';
+        }
+
+        function getServiceIcon(type) {
+            const icons = {
+                cooking: 'utensils',
+                pet: 'paw',
+                plant: 'leaf',
+                cleaning: 'home',
+                repair: 'wrench',
+                massage: 'heart-pulse',
+                beauty: 'spa',
+                moving: 'truck',
+                tutor: 'graduation-cap'
+            };
+            return icons[type] || 'star';
+        }
+
+        function createOrderItem(order) {
+            const serviceType = order.service_type;
+            const serviceData = typeof order.service_data === 'string' ? JSON.parse(order.service_data) : order.service_data;
+            const serviceName = getServiceName(serviceType);
+            const serviceIcon = getServiceIcon(serviceType);
+            const statusText = getStatusText(order.order_status);
+            const statusClass = order.order_status;
+
+            let extraInfo = '';
+            if (serviceType === 'cooking') {
+                const cuisine = serviceData.cuisine || '未选择';
+                const dishCount = serviceData.dish_count || '0';
+                extraInfo = `
+                    <div class="service-data">
+                        <div class="service-data-title">烹饪详情</div>
+                        <div class="service-data-item"><span class="service-data-label">菜系</span><span>${getCuisineText(cuisine)}</span></div>
+                        <div class="service-data-item"><span class="service-data-label">菜品数量</span><span>${dishCount}道菜</span></div>
+                        ${serviceData.flavors && serviceData.flavors.length > 0 ? `<div class="service-data-item"><span class="service-data-label">口味偏好</span><span>${serviceData.flavors.join('、')}</span></div>` : ''}
+                    </div>
+                `;
+            } else if (serviceType === 'pet') {
+                const petName = serviceData.pet_name || '未填写';
+                const petType = serviceData.pet_type || '未选择';
+                extraInfo = `
+                    <div class="service-data">
+                        <div class="service-data-title">宠物信息</div>
+                        <div class="service-data-item"><span class="service-data-label">昵称</span><span>${petName}</span></div>
+                        <div class="service-data-item"><span class="service-data-label">类型</span><span>${getPetTypeText(petType)}</span></div>
+                        <div class="service-data-item"><span class="service-data-label">喂养次数</span><span>${serviceData.feed_count || '1'}次</span></div>
+                    </div>
+                `;
+            } else if (serviceType === 'plant') {
+                const plantCount = serviceData.plant_count ? ['1-3盆', '4-6盆', '7-10盆', '10盆以上'][parseInt(serviceData.plant_count) - 1] : '未选择';
+                extraInfo = `
+                    <div class="service-data">
+                        <div class="service-data-title">服务详情</div>
+                        <div class="service-data-item"><span class="service-data-label">植物数量</span><span>${plantCount}</span></div>
+                        ${serviceData.notes ? `<div class="service-data-item"><span class="service-data-label">特殊要求</span><span>${serviceData.notes}</span></div>` : ''}
+                    </div>
+                `;
+            } else if (serviceType === 'cleaning') {
+                const cleaningType = serviceData.cleaning_type ? ['日常保洁', '深度保洁', '开荒保洁', '玻璃清洗'][parseInt(serviceData.cleaning_type) - 1] : '未选择';
+                const roomCount = serviceData.room_count ? ['50㎡以下', '50-100㎡', '100-150㎡', '150㎡以上'][parseInt(serviceData.room_count) - 1] : '未选择';
+                extraInfo = `
+                    <div class="service-data">
+                        <div class="service-data-title">服务详情</div>
+                        <div class="service-data-item"><span class="service-data-label">服务类型</span><span>${cleaningType}</span></div>
+                        <div class="service-data-item"><span class="service-data-label">房屋面积</span><span>${roomCount}</span></div>
+                        ${serviceData.notes ? `<div class="service-data-item"><span class="service-data-label">特殊要求</span><span>${serviceData.notes}</span></div>` : ''}
+                    </div>
+                `;
+            } else if (serviceType === 'repair') {
+                const repairType = serviceData.repair_type ? ['空调维修', '洗衣机维修', '冰箱维修', '热水器维修', '电视维修', '其他'][parseInt(serviceData.repair_type) - 1] : '未选择';
+                extraInfo = `
+                    <div class="service-data">
+                        <div class="service-data-title">服务详情</div>
+                        <div class="service-data-item"><span class="service-data-label">维修类型</span><span>${repairType}</span></div>
+                        ${serviceData.problem_desc ? `<div class="service-data-item"><span class="service-data-label">故障描述</span><span>${serviceData.problem_desc}</span></div>` : ''}
+                    </div>
+                `;
+            } else if (serviceType === 'massage') {
+                const massageType = serviceData.massage_type ? ['全身按摩', '颈部按摩', '背部按摩', '足底按摩'][parseInt(serviceData.massage_type) - 1] : '未选择';
+                const duration = serviceData.duration ? ['60分钟', '90分钟', '120分钟'][parseInt(serviceData.duration) - 1] : '未选择';
+                extraInfo = `
+                    <div class="service-data">
+                        <div class="service-data-title">服务详情</div>
+                        <div class="service-data-item"><span class="service-data-label">按摩类型</span><span>${massageType}</span></div>
+                        <div class="service-data-item"><span class="service-data-label">服务时长</span><span>${duration}</span></div>
+                        ${serviceData.notes ? `<div class="service-data-item"><span class="service-data-label">特殊要求</span><span>${serviceData.notes}</span></div>` : ''}
+                    </div>
+                `;
+            } else if (serviceType === 'beauty') {
+                const services = serviceData.services && serviceData.services.length > 0 ? serviceData.services.join('、') : '未选择';
+                extraInfo = `
+                    <div class="service-data">
+                        <div class="service-data-title">服务详情</div>
+                        <div class="service-data-item"><span class="service-data-label">服务项目</span><span>${services}</span></div>
+                        ${serviceData.notes ? `<div class="service-data-item"><span class="service-data-label">特殊要求</span><span>${serviceData.notes}</span></div>` : ''}
+                    </div>
+                `;
+            } else if (serviceType === 'moving') {
+                const movingType = serviceData.moving_type ? ['小型搬家', '中型搬家', '大型搬家', '长途搬家'][parseInt(serviceData.moving_type) - 1] : '未选择';
+                const floor = serviceData.floor ? ['有电梯', '无电梯1-3层', '无电梯4-6层', '无电梯7层以上'][parseInt(serviceData.floor) - 1] : '未选择';
+                extraInfo = `
+                    <div class="service-data">
+                        <div class="service-data-title">服务详情</div>
+                        <div class="service-data-item"><span class="service-data-label">搬家类型</span><span>${movingType}</span></div>
+                        <div class="service-data-item"><span class="service-data-label">楼层情况</span><span>${floor}</span></div>
+                        ${serviceData.notes ? `<div class="service-data-item"><span class="service-data-label">物品说明</span><span>${serviceData.notes}</span></div>` : ''}
+                    </div>
+                `;
+            } else if (serviceType === 'tutor') {
+                const subject = serviceData.subject ? ['语文', '数学', '英语', '物理', '化学', '其他'][parseInt(serviceData.subject) - 1] : '未选择';
+                const grade = serviceData.grade ? ['小学', '初中', '高中'][parseInt(serviceData.grade) - 1] : '未选择';
+                const frequency = serviceData.frequency ? ['每周1次', '每周2次', '每周3次', '每周5次'][parseInt(serviceData.frequency) - 1] : '未选择';
+                extraInfo = `
+                    <div class="service-data">
+                        <div class="service-data-title">服务详情</div>
+                        <div class="service-data-item"><span class="service-data-label">辅导科目</span><span>${subject}</span></div>
+                        <div class="service-data-item"><span class="service-data-label">年级</span><span>${grade}</span></div>
+                        <div class="service-data-item"><span class="service-data-label">辅导频率</span><span>${frequency}</span></div>
+                        ${serviceData.notes ? `<div class="service-data-item"><span class="service-data-label">特殊要求</span><span>${serviceData.notes}</span></div>` : ''}
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="order-item" data-order-id="${order.order_id}">
+                    <div class="order-header">
+                        <div class="order-id">订单号：<span>${order.order_id}</span></div>
+                        <div class="order-status ${statusClass}">${statusText}</div>
+                    </div>
+                    <div class="order-body">
+                        <div class="service-info">
+                            <div class="service-icon ${serviceType}">
+                                <i class="fas fa-${serviceIcon}"></i>
+                            </div>
+                            <div class="service-details">
+                                <div class="service-name">${serviceName}</div>
+                                <div class="service-meta">下单时间：${formatDate(order.created_at)}</div>
+                            </div>
+                        </div>
+                        <div class="booking-info">
+                            <div class="info-item"><i class="fas fa-map-marker-alt"></i>${order.address}</div>
+                            <div class="info-item"><i class="fas fa-calendar-alt"></i>${order.booking_time}</div>
+                        </div>
+                        ${extraInfo}
+                    </div>
+                    <div class="order-footer">
+                        <div class="order-total">
+                            <span class="total-label">合计：</span>
+                            <span class="total-price">¥${order.price}</span>
+                        </div>
+                        <div class="order-actions">
+                            ${getActionButtons(order.order_status, order.order_id)}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': '待接单',
+                'accepted': '已接单',
+                'service': '服务中',
+                'completed': '已完成',
+                'cancelled': '已取消'
+            };
+            return statusMap[status] || status;
+        }
+
+        function getCuisineText(cuisine) {
+            const cuisineMap = {
+                'chinese': '中式',
+                'western': '西式',
+                'japanese': '日式',
+                'korean': '韩式'
+            };
+            return cuisineMap[cuisine] || cuisine;
+        }
+
+        function getPetTypeText(petType) {
+            const petMap = {
+                'dog': '狗狗',
+                'cat': '猫咪',
+                'bird': '鸟类',
+                'other': '其他'
+            };
+            return petMap[petType] || petType;
+        }
+
+        function getActionButtons(status, orderId) {
+            switch(status) {
+                case 'pending':
+                    return `
+                        <button class="action-btn" onclick="cancelOrder('${orderId}')">取消订单</button>
+                    `;
+                case 'accepted':
+                case 'service':
+                    return `
+                        <button class="action-btn primary" onclick="contactService('${orderId}')">联系服务人员</button>
+                    `;
+                case 'completed':
+                    return `
+                        <button class="action-btn primary" onclick="reOrder('${orderId}')">再次下单</button>
+                        <button class="action-btn" onclick="viewDetail('${orderId}')">查看详情</button>
+                    `;
+                case 'cancelled':
+                    return `
+                        <button class="action-btn primary" onclick="reOrder('${orderId}')">重新下单</button>
+                    `;
+                default:
+                    return '';
+            }
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            return `${date.getMonth() + 1}月${date.getDate()}日 ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function cancelOrder(orderId) {
+            showWarning('确定要取消订单吗？', {
+                callback: function(confirmed) {
+                    if (confirmed) {
+                        updateOrderStatus(orderId, 'cancelled');
+                    }
+                }
+            });
+        }
+
+        async function updateOrderStatus(orderId, status) {
+            try {
+                const response = await fetch(`http://localhost:8000/api/orders/${orderId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ order_status: status })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    loadOrders();
+                    showSuccess(status === 'cancelled' ? '订单已取消' : '操作成功');
+                } else {
+                    showError(result.message || '操作失败');
+                }
+            } catch (error) {
+                showError('网络错误');
+            }
+        }
+
+        function contactService(orderId) {
+            showInfo('正在拨打服务人员电话...\n\n服务热线：400-123-4567');
+        }
+
+        function reOrder(orderId) {
+            const order = ordersData.find(o => o.order_id === orderId);
+            if (order) {
+                window.location.href = order.service_type === 'cooking' ? 'cooking_order.html' : 'pet_order.html';
+            }
+        }
+
+        function viewDetail(orderId) {
+            const order = ordersData.find(o => o.order_id === orderId);
+            if (order) {
+                const serviceData = typeof order.service_data === 'string' ? JSON.parse(order.service_data) : order.service_data;
+                const serviceName = getServiceName(order.service_type);
+                let detail = `订单号：${order.order_id}\n服务类型：${serviceName}\n联系人：${order.user_name}\n电话：${order.phone}\n地址：${order.address}${order.address_detail ? ' ' + order.address_detail : ''}\n预约时间：${order.booking_time}\n金额：¥${order.price}\n状态：${getStatusText(order.order_status)}`;
+                
+                if (order.service_type === 'cooking') {
+                    detail += `\n\n烹饪详情：\n菜系：${getCuisineText(serviceData.cuisine || '')}\n菜品：${serviceData.dish_count || '0'}道菜\n口味：${serviceData.flavors ? serviceData.flavors.join('、') : '无'}`;
+                } else if (order.service_type === 'pet') {
+                    detail += `\n\n宠物信息：\n昵称：${serviceData.pet_name || '未填写'}\n类型：${getPetTypeText(serviceData.pet_type || '')}\n品种：${serviceData.pet_breed || '未填写'}\n喂养次数：${serviceData.feed_count || '1'}次`;
+                } else if (order.service_type === 'plant') {
+                    const plantCount = serviceData.plant_count ? ['1-3盆', '4-6盆', '7-10盆', '10盆以上'][parseInt(serviceData.plant_count) - 1] : '未选择';
+                    detail += `\n\n服务详情：\n植物数量：${plantCount}\n${serviceData.notes ? '特殊要求：' + serviceData.notes : ''}`;
+                } else if (order.service_type === 'cleaning') {
+                    const cleaningType = serviceData.cleaning_type ? ['日常保洁', '深度保洁', '开荒保洁', '玻璃清洗'][parseInt(serviceData.cleaning_type) - 1] : '未选择';
+                    const roomCount = serviceData.room_count ? ['50㎡以下', '50-100㎡', '100-150㎡', '150㎡以上'][parseInt(serviceData.room_count) - 1] : '未选择';
+                    detail += `\n\n服务详情：\n服务类型：${cleaningType}\n房屋面积：${roomCount}\n${serviceData.notes ? '特殊要求：' + serviceData.notes : ''}`;
+                } else if (order.service_type === 'repair') {
+                    const repairType = serviceData.repair_type ? ['空调维修', '洗衣机维修', '冰箱维修', '热水器维修', '电视维修', '其他'][parseInt(serviceData.repair_type) - 1] : '未选择';
+                    detail += `\n\n服务详情：\n维修类型：${repairType}\n${serviceData.problem_desc ? '故障描述：' + serviceData.problem_desc : ''}`;
+                } else if (order.service_type === 'massage') {
+                    const massageType = serviceData.massage_type ? ['全身按摩', '颈部按摩', '背部按摩', '足底按摩'][parseInt(serviceData.massage_type) - 1] : '未选择';
+                    const duration = serviceData.duration ? ['60分钟', '90分钟', '120分钟'][parseInt(serviceData.duration) - 1] : '未选择';
+                    detail += `\n\n服务详情：\n按摩类型：${massageType}\n服务时长：${duration}\n${serviceData.notes ? '特殊要求：' + serviceData.notes : ''}`;
+                } else if (order.service_type === 'beauty') {
+                    const services = serviceData.services && serviceData.services.length > 0 ? serviceData.services.join('、') : '未选择';
+                    detail += `\n\n服务详情：\n服务项目：${services}\n${serviceData.notes ? '特殊要求：' + serviceData.notes : ''}`;
+                } else if (order.service_type === 'moving') {
+                    const movingType = serviceData.moving_type ? ['小型搬家', '中型搬家', '大型搬家', '长途搬家'][parseInt(serviceData.moving_type) - 1] : '未选择';
+                    const floor = serviceData.floor ? ['有电梯', '无电梯1-3层', '无电梯4-6层', '无电梯7层以上'][parseInt(serviceData.floor) - 1] : '未选择';
+                    detail += `\n\n服务详情：\n搬家类型：${movingType}\n楼层情况：${floor}\n${serviceData.notes ? '物品说明：' + serviceData.notes : ''}`;
+                } else if (order.service_type === 'tutor') {
+                    const subject = serviceData.subject ? ['语文', '数学', '英语', '物理', '化学', '其他'][parseInt(serviceData.subject) - 1] : '未选择';
+                    const grade = serviceData.grade ? ['小学', '初中', '高中'][parseInt(serviceData.grade) - 1] : '未选择';
+                    const frequency = serviceData.frequency ? ['每周1次', '每周2次', '每周3次', '每周5次'][parseInt(serviceData.frequency) - 1] : '未选择';
+                    detail += `\n\n服务详情：\n辅导科目：${subject}\n年级：${grade}\n辅导频率：${frequency}\n${serviceData.notes ? '特殊要求：' + serviceData.notes : ''}`;
+                }
+                
+                showInfo(detail, { title: '订单详情' });
+            }
+        }
+
+        function initPullToRefresh() {
+            const container = document.querySelector('.main-content');
+            container.addEventListener('touchstart', function(e) {
+                if (window.scrollY === 0) {
+                    startY = e.touches[0].clientY;
+                }
+            });
+
+            container.addEventListener('touchmove', function(e) {
+                if (window.scrollY === 0) {
+                    currentY = e.touches[0].clientY;
+                    const diff = currentY - startY;
+                    if (diff > 50 && !isRefreshing) {
+                        document.getElementById('pullToRefresh').classList.add('show');
+                    }
+                }
+            });
+
+            container.addEventListener('touchend', function() {
+                const diff = currentY - startY;
+                if (diff > 80 && !isRefreshing) {
+                    isRefreshing = true;
+                    document.getElementById('pullToRefresh').textContent = '刷新中...';
+                    setTimeout(() => {
+                        loadOrders();
+                        isRefreshing = false;
+                        document.getElementById('pullToRefresh').textContent = '下拉刷新';
+                        document.getElementById('pullToRefresh').classList.remove('show');
+                    }, 1000);
+                } else {
+                    document.getElementById('pullToRefresh').classList.remove('show');
+                }
+                startY = 0;
+                currentY = 0;
+            });
+        }
+
+        function showLoading() {
+            document.getElementById('loadingContainer').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingContainer').style.display = 'none';
+        }
+
+        function showError() {
+            hideLoading();
+            document.getElementById('errorContainer').style.display = 'flex';
+            document.getElementById('orderList').style.display = 'none';
+        }
+
+        function showEmpty() {
+            hideLoading();
+            document.getElementById('emptyContainer').style.display = 'flex';
+            document.getElementById('orderList').style.display = 'none';
+        }
+
+        function hideOtherStates() {
+            document.getElementById('errorContainer').style.display = 'none';
+            document.getElementById('emptyContainer').style.display = 'none';
+            document.getElementById('orderList').style.display = 'none';
+        }
+
+        function goBack() {
+            window.history.back();
+        }
+
+        function goHome() {
+            window.location.href = 'dashboard.html';
+        }
+
+        function goProfile() {
+            window.location.href = 'dashboard.html#profile';
+        }
+    </script>
+    <script src="components/modal.js"></script>
+</body>
+</html>

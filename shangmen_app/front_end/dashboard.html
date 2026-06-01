@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>上门服务 - 首页</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/swiper/11.0.5/swiper-bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/swiper/11.0.5/swiper-bundle.min.css">
+    <link rel="stylesheet" href="components/modal.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --success-color: #48bb78;
+            --warning-color: #ed8936;
+            --danger-color: #fc8181;
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --text-muted: #a0aec0;
+            --bg-light: #f7fafc;
+            --bg-white: #ffffff;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.15);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(180deg, #f0f4ff 0%, #f5f5f5 100%);
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .page-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: calc(65px + env(safe-area-inset-bottom));
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            padding: 12px 20px;
+            padding-top: calc(12px + env(safe-area-inset-top));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-lg);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            width: 42px;
+            height: 42px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .logo:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .logo i {
+            color: white;
+            font-size: 22px;
+        }
+
+        .header-title {
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-icon {
+            width: 38px;
+            height: 38px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 17px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .header-icon:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-icon:active {
+            transform: translateY(0);
+        }
+
+        .badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            min-width: 18px;
+            height: 18px;
+            background: var(--danger-color);
+            border-radius: 9px;
+            font-size: 11px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+
+        .main-content {
+            padding: 16px;
+            padding-top: calc(75px + env(safe-area-inset-top));
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .swiper-container {
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            width: 100%;
+        }
+
+        .swiper-slide {
+            position: relative;
+            height: 180px;
+            width: 100%;
+        }
+
+        .banner-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .slide-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 24px 20px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.3), transparent);
+            color: white;
+        }
+
+        .slide-overlay h3 {
+            font-size: 19px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            letter-spacing: 0.3px;
+        }
+
+        .slide-overlay p {
+            font-size: 13px;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        .swiper-pagination {
+            bottom: 18px !important;
+            text-align: right;
+            padding-right: 20px;
+        }
+
+        .swiper-pagination-bullet {
+            width: 8px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.4) !important;
+            border-radius: 50%;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin: 0 4px !important;
+        }
+
+        .swiper-pagination-bullet-active {
+            width: 22px;
+            height: 8px;
+            background: white !important;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .swiper-button-next,
+        .swiper-button-prev {
+            color: white !important;
+            width: 34px;
+            height: 34px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .swiper-button-next {
+            right: 12px;
+        }
+
+        .swiper-button-prev {
+            left: 12px;
+        }
+
+        .swiper-button-next:hover,
+        .swiper-button-prev:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .swiper-button-next::after,
+        .swiper-button-prev::after {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .service-grid {
+            background: var(--bg-white);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 18px;
+            padding-left: 4px;
+            position: relative;
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 16px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border-radius: 2px;
+        }
+
+        .services {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .service-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 18px 8px;
+            background: var(--bg-light);
+            border-radius: var(--radius-md);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .service-item:hover {
+            background: white;
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .service-item:hover::before {
+            transform: scaleX(1);
+        }
+
+        .service-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            font-size: 26px;
+            color: white;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .service-item:hover .service-icon {
+            transform: scale(1.15);
+        }
+
+        .service-icon.cooking { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%); }
+        .service-icon.pet { background: linear-gradient(135deg, #4ecdc4 0%, #44a3a0 100%); }
+        .service-icon.plant { background: linear-gradient(135deg, #45b7d1 0%, #3a9db5 100%); }
+        .service-icon.cleaning { background: linear-gradient(135deg, #96ceb4 0%, #7ab8a4 100%); }
+        .service-icon.repair { background: linear-gradient(135deg, #ffeaa7 0%, #ffd966 100%); color: var(--text-primary); }
+        .service-icon.massage { background: linear-gradient(135deg, #dda0dd 0%, #c98fc9 100%); }
+        .service-icon.beauty { background: linear-gradient(135deg, #ff7675 0%, #ee6868 100%); }
+        .service-icon.moving { background: linear-gradient(135deg, #74b9ff 0%, #5fa8ed 100%); }
+        .service-icon.tutor { background: linear-gradient(135deg, #a29bfe 0%, #8f85ee 100%); }
+
+        .service-name {
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-align: center;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hot-section {
+            background: var(--bg-white);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .hot-list {
+            display: flex;
+            gap: 14px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            scrollbar-width: none;
+        }
+
+        .hot-list::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hot-item {
+            flex-shrink: 0;
+            width: 130px;
+            background: var(--bg-light);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .hot-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .hot-image {
+            width: 100%;
+            height: 90px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .hot-item:hover .hot-image {
+            transform: scale(1.05);
+        }
+
+        .hot-info {
+            padding: 10px;
+        }
+
+        .hot-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .hot-price {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--danger-color);
+        }
+
+        .hot-price span {
+            font-size: 11px;
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+
+        .promotion-section {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            margin-bottom: 20px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .promotion-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .promotion-section::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+        }
+
+        .promo-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .promo-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .promo-tag {
+            font-size: 11px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .promo-content {
+            display: flex;
+            gap: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .promo-item {
+            flex: 1;
+            text-align: center;
+            padding: 14px 8px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-md);
+            transition: all 0.3s ease;
+        }
+
+        .promo-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.02);
+        }
+
+        .promo-value {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .promo-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+
+        .process-section {
+            background: var(--bg-white);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .process-list {
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .process-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            padding: 0 8px;
+            position: relative;
+        }
+
+        .process-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 18px;
+            right: -50%;
+            width: 50%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-color) 0%, transparent 100%);
+        }
+
+        .process-number {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .process-item:hover .process-number {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .process-step {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-white);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 0;
+            padding-bottom: calc(10px + env(safe-area-inset-bottom));
+            box-shadow: 0 -2px 20px rgba(0, 0, 0, 0.05);
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 20px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--text-muted);
+            position: relative;
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+
+        .nav-item i {
+            font-size: 22px;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-item span {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .nav-item.active span {
+            font-weight: 600;
+        }
+
+        .nav-item.active i {
+            transform: scale(1.1);
+        }
+
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            width: 20px;
+            height: 3px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border-radius: 2px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border-radius: var(--radius-xl);
+            margin-bottom: 20px;
+            color: white;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .avatar {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            transition: all 0.3s ease;
+        }
+
+        .avatar:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-name {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .user-level {
+            font-size: 12px;
+            opacity: 0.85;
+        }
+
+        .user-arrow {
+            font-size: 16px;
+            opacity: 0.7;
+        }
+
+        .order-section {
+            background: var(--bg-white);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .order-tabs {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+
+        .order-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-muted);
+            border-radius: var(--radius-md);
+        }
+
+        .order-tab.active {
+            color: var(--primary-color);
+            background: rgba(102, 126, 234, 0.08);
+        }
+
+        .order-tab i {
+            font-size: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .order-tab.active i {
+            transform: scale(1.1);
+        }
+
+        .order-tab span {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .order-list {
+            display: none;
+        }
+
+        .order-list.active {
+            display: block;
+        }
+
+        .order-item {
+            display: flex;
+            gap: 14px;
+            padding: 16px;
+            background: var(--bg-light);
+            border-radius: var(--radius-lg);
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .order-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .order-item:hover {
+            background: var(--bg-white);
+            transform: translateX(4px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .order-image {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--radius-md);
+            object-fit: cover;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .order-info {
+            flex: 1;
+        }
+
+        .order-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .order-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .order-price {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--danger-color);
+        }
+
+        .order-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .order-status.completed {
+            background: rgba(72, 187, 120, 0.1);
+            color: var(--success-color);
+        }
+
+        .order-status.service {
+            background: rgba(237, 137, 54, 0.1);
+            color: var(--warning-color);
+        }
+
+        .profile-section {
+            background: var(--bg-white);
+            border-radius: var(--radius-xl);
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .profile-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .profile-row:last-child {
+            border-bottom: none;
+        }
+
+        .profile-row:hover {
+            background: var(--bg-light);
+            margin: 0 -20px;
+            padding: 14px 20px;
+            border-radius: var(--radius-md);
+        }
+
+        .profile-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .profile-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+
+        .profile-icon.order { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%); }
+        .profile-icon.coupon { background: linear-gradient(135deg, #ffeaa7 0%, #ffd966 100%); color: var(--text-primary); }
+        .profile-icon.address { background: linear-gradient(135deg, #4ecdc4 0%, #44a3a0 100%); }
+        .profile-icon.favorite { background: linear-gradient(135deg, #dda0dd 0%, #c98fc9 100%); }
+        .profile-icon.history { background: linear-gradient(135deg, #74b9ff 0%, #5fa8ed 100%); }
+        .profile-icon.setting { background: linear-gradient(135deg, #a29bfe 0%, #8f85ee 100%); }
+
+        .profile-text {
+            font-size: 15px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .profile-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .profile-right i {
+            font-size: 14px;
+            transition: transform 0.3s ease;
+        }
+
+        .profile-row:hover .profile-right i {
+            transform: translateX(4px);
+        }
+
+        .logout-btn {
+            width: 100%;
+            margin-top: 12px;
+            padding: 15px;
+            background: rgba(252, 129, 129, 0.1);
+            color: var(--danger-color);
+            border: none;
+            border-radius: var(--radius-lg);
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .logout-btn:hover {
+            background: rgba(252, 129, 129, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .logout-btn:active {
+            transform: translateY(0);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+            opacity: 0.4;
+        }
+
+        .empty-text {
+            font-size: 14px;
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 10px 16px;
+            }
+
+            .logo {
+                width: 38px;
+                height: 38px;
+            }
+
+            .logo i {
+                font-size: 20px;
+            }
+
+            .header-title {
+                font-size: 17px;
+            }
+
+            .header-icon {
+                width: 34px;
+                height: 34px;
+                font-size: 15px;
+            }
+
+            .main-content {
+                padding: 12px;
+                padding-top: calc(70px + env(safe-area-inset-top));
+            }
+
+            .swiper-slide {
+                height: 160px;
+            }
+
+            .slide-overlay {
+                padding: 20px 16px;
+            }
+
+            .slide-overlay h3 {
+                font-size: 17px;
+            }
+
+            .slide-overlay p {
+                font-size: 12px;
+            }
+
+            .services {
+                gap: 12px;
+            }
+
+            .service-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+            }
+
+            .service-name {
+                font-size: 12px;
+            }
+
+            .hot-item {
+                width: 120px;
+            }
+
+            .hot-image {
+                height: 85px;
+            }
+
+            .hot-title {
+                font-size: 12px;
+            }
+
+            .hot-price {
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .header {
+                padding: 8px 12px;
+            }
+
+            .header-title {
+                font-size: 16px;
+            }
+
+            .header-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 14px;
+            }
+
+            .main-content {
+                padding: 10px;
+            }
+
+            .service-grid,
+            .hot-section,
+            .promotion-section,
+            .process-section {
+                padding: 16px;
+            }
+
+            .services {
+                gap: 10px;
+            }
+
+            .service-icon {
+                width: 46px;
+                height: 46px;
+                font-size: 22px;
+            }
+
+            .service-item {
+                padding: 14px 6px;
+            }
+
+            .hot-item {
+                width: 110px;
+            }
+
+            .process-step {
+                font-size: 11px;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .main-content {
+                max-width: 500px;
+                margin: 0 auto;
+            }
+
+            .bottom-nav {
+                max-width: 500px;
+                left: 50%;
+                transform: translateX(-50%);
+                border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+                box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.08);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div class="header">
+            <div class="header-left">
+                <div class="logo">
+                    <i class="fas fa-home"></i>
+                </div>
+                <span class="header-title">上门服务</span>
+            </div>
+            <div class="header-right">
+                <div class="header-icon" id="searchBtn">
+                    <i class="fas fa-search"></i>
+                </div>
+                <div class="header-icon" id="notificationBtn">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="swiper-container">
+                <div class="swiper-wrapper">
+                    <div class="swiper-slide">
+                        <img src="https://picsum.photos/id/26/600/250" alt="专业上门服务" class="banner-img">
+                        <div class="slide-overlay">
+                            <h3>专业上门服务</h3>
+                            <p>覆盖生活方方面面，让您足不出户享受优质服务</p>
+                        </div>
+                    </div>
+                    <div class="swiper-slide">
+                        <img src="https://picsum.photos/id/28/600/250" alt="新人专享福利" class="banner-img">
+                        <div class="slide-overlay">
+                            <h3>新人专享福利</h3>
+                            <p>新用户首单立减50元，更多优惠等你来领</p>
+                        </div>
+                    </div>
+                    <div class="swiper-slide">
+                        <img src="https://picsum.photos/id/42/600/250" alt="品质保障承诺" class="banner-img">
+                        <div class="slide-overlay">
+                            <h3>品质保障承诺</h3>
+                            <p>专业认证服务人员，不满意全额退款</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-pagination"></div>
+                <div class="swiper-button-next"></div>
+                <div class="swiper-button-prev"></div>
+            </div>
+
+            <div class="service-grid">
+                <h2 class="section-title">服务分类</h2>
+                <div class="services">
+                    <div class="service-item" data-service="cooking">
+                        <div class="service-icon cooking">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <span class="service-name">上门做饭</span>
+                    </div>
+                    <div class="service-item" data-service="pet">
+                        <div class="service-icon pet">
+                            <i class="fas fa-paw"></i>
+                        </div>
+                        <span class="service-name">上门喂宠</span>
+                    </div>
+                    <div class="service-item" data-service="plant">
+                        <div class="service-icon plant">
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                        <span class="service-name">上门浇花</span>
+                    </div>
+                    <div class="service-item" data-service="cleaning">
+                        <div class="service-icon cleaning">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <span class="service-name">家政保洁</span>
+                    </div>
+                    <div class="service-item" data-service="repair">
+                        <div class="service-icon repair">
+                            <i class="fas fa-wrench"></i>
+                        </div>
+                        <span class="service-name">家电维修</span>
+                    </div>
+                    <div class="service-item" data-service="massage">
+                        <div class="service-icon massage">
+                            <i class="fas fa-heart-pulse"></i>
+                        </div>
+                        <span class="service-name">上门按摩</span>
+                    </div>
+                    <div class="service-item" data-service="beauty">
+                        <div class="service-icon beauty">
+                            <i class="fas fa-spa"></i>
+                        </div>
+                        <span class="service-name">美容美甲</span>
+                    </div>
+                    <div class="service-item" data-service="moving">
+                        <div class="service-icon moving">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <span class="service-name">搬家服务</span>
+                    </div>
+                    <div class="service-item" data-service="tutor">
+                        <div class="service-icon tutor">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <span class="service-name">家教辅导</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hot-section">
+                <h2 class="section-title">热门服务</h2>
+                <div class="hot-list">
+                    <div class="hot-item">
+                        <img class="hot-image" src="https://picsum.photos/id/10/140/100" alt="深度保洁套餐">
+                        <div class="hot-info">
+                            <div class="hot-title">深度保洁套餐</div>
+                            <div class="hot-price">¥99<span>/次</span></div>
+                        </div>
+                    </div>
+                    <div class="hot-item">
+                        <img class="hot-image" src="https://picsum.photos/id/42/140/100" alt="家庭私厨服务">
+                        <div class="hot-info">
+                            <div class="hot-title">家庭私厨服务</div>
+                            <div class="hot-price">¥158<span>/餐</span></div>
+                        </div>
+                    </div>
+                    <div class="hot-item">
+                        <img class="hot-image" src="https://picsum.photos/id/169/140/100" alt="宠物上门喂养">
+                        <div class="hot-info">
+                            <div class="hot-title">宠物上门喂养</div>
+                            <div class="hot-price">¥35<span>/次</span></div>
+                        </div>
+                    </div>
+                    <div class="hot-item">
+                        <img class="hot-image" src="https://picsum.photos/id/119/140/100" alt="全身按摩SPA">
+                        <div class="hot-info">
+                            <div class="hot-title">全身按摩SPA</div>
+                            <div class="hot-price">¥188<span>/小时</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="promotion-section">
+                <div class="promo-header">
+                    <span class="promo-title">新人专享福利</span>
+                    <span class="promo-tag">限时优惠</span>
+                </div>
+                <div class="promo-content">
+                    <div class="promo-item">
+                        <div class="promo-value">¥50</div>
+                        <div class="promo-label">首单立减</div>
+                    </div>
+                    <div class="promo-item">
+                        <div class="promo-value">满100减30</div>
+                        <div class="promo-label">优惠券</div>
+                    </div>
+                    <div class="promo-item">
+                        <div class="promo-value">免配送费</div>
+                        <div class="promo-label">本月专享</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="process-section">
+                <h2 class="section-title">服务流程</h2>
+                <div class="process-list">
+                    <div class="process-item">
+                        <div class="process-number">1</div>
+                        <span class="process-step">选择服务</span>
+                    </div>
+                    <div class="process-item">
+                        <div class="process-number">2</div>
+                        <span class="process-step">预约时间</span>
+                    </div>
+                    <div class="process-item">
+                        <div class="process-number">3</div>
+                        <span class="process-step">服务上门</span>
+                    </div>
+                    <div class="process-item">
+                        <div class="process-number">4</div>
+                        <span class="process-step">确认评价</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content" id="ordersPage" style="display: none;">
+            <div class="user-info">
+                <div class="avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-details">
+                    <div class="user-name">欢迎回来，用户</div>
+                    <div class="user-level">普通会员</div>
+                </div>
+                <div class="user-arrow">
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+            </div>
+
+            <div class="order-section">
+                <div class="order-tabs">
+                    <div class="order-tab active" data-tab="all">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span>全部</span>
+                    </div>
+                    <div class="order-tab" data-tab="pending">
+                        <i class="fas fa-clock"></i>
+                        <span>待接单</span>
+                    </div>
+                    <div class="order-tab" data-tab="service">
+                        <i class="fas fa-user-check"></i>
+                        <span>服务中</span>
+                    </div>
+                    <div class="order-tab" data-tab="completed">
+                        <i class="fas fa-check-circle"></i>
+                        <span>已完成</span>
+                    </div>
+                </div>
+
+                <div class="order-list active" id="allOrders">
+                    <div class="order-item">
+                        <div class="order-image">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div class="order-info">
+                            <div class="order-title">家政保洁服务</div>
+                            <div class="order-desc">2小时深度保洁 · 3室1厅</div>
+                            <div class="order-price">¥99</div>
+                        </div>
+                        <div class="order-status completed">已完成</div>
+                    </div>
+                    <div class="order-item">
+                        <div class="order-image">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <div class="order-info">
+                            <div class="order-title">家庭私厨服务</div>
+                            <div class="order-desc">午餐定制 · 4人份</div>
+                            <div class="order-price">¥158</div>
+                        </div>
+                        <div class="order-status service">服务中</div>
+                    </div>
+                </div>
+
+                <div class="order-list" id="pendingOrders">
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-inbox"></i></div>
+                        <div class="empty-text">暂无待接单订单</div>
+                    </div>
+                </div>
+
+                <div class="order-list" id="serviceOrders">
+                    <div class="order-item">
+                        <div class="order-image">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <div class="order-info">
+                            <div class="order-title">家庭私厨服务</div>
+                            <div class="order-desc">午餐定制 · 4人份</div>
+                            <div class="order-price">¥158</div>
+                        </div>
+                        <div class="order-status service">服务中</div>
+                    </div>
+                </div>
+
+                <div class="order-list" id="completedOrders">
+                    <div class="order-item">
+                        <div class="order-image">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div class="order-info">
+                            <div class="order-title">家政保洁服务</div>
+                            <div class="order-desc">2小时深度保洁 · 3室1厅</div>
+                            <div class="order-price">¥99</div>
+                        </div>
+                        <div class="order-status completed">已完成</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content" id="profilePage" style="display: none;">
+            <div class="user-info">
+                <div class="avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-details">
+                    <div class="user-name">用户昵称</div>
+                    <div class="user-level">普通会员 · 积分: 1280</div>
+                </div>
+                <div class="user-arrow">
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <div class="profile-row">
+                    <div class="profile-left">
+                        <div class="profile-icon order">
+                            <i class="fas fa-file-text"></i>
+                        </div>
+                        <span class="profile-text">我的订单</span>
+                    </div>
+                    <div class="profile-right">
+                        <span>查看全部</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+                <div class="profile-row">
+                    <div class="profile-left">
+                        <div class="profile-icon coupon">
+                            <i class="fas fa-ticket-alt"></i>
+                        </div>
+                        <span class="profile-text">优惠券</span>
+                    </div>
+                    <div class="profile-right">
+                        <span>3张可用</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+                <div class="profile-row">
+                    <div class="profile-left">
+                        <div class="profile-icon address">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <span class="profile-text">收货地址</span>
+                    </div>
+                    <div class="profile-right">
+                        <span>2个地址</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+                <div class="profile-row">
+                    <div class="profile-left">
+                        <div class="profile-icon favorite">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <span class="profile-text">我的收藏</span>
+                    </div>
+                    <div class="profile-right">
+                        <span>5项</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+                <div class="profile-row">
+                    <div class="profile-left">
+                        <div class="profile-icon history">
+                            <i class="fas fa-history"></i>
+                        </div>
+                        <span class="profile-text">浏览记录</span>
+                    </div>
+                    <div class="profile-right">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+                <div class="profile-row">
+                    <div class="profile-left">
+                        <div class="profile-icon setting">
+                            <i class="fas fa-cog"></i>
+                        </div>
+                        <span class="profile-text">设置</span>
+                    </div>
+                    <div class="profile-right">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+            </div>
+
+            <button class="logout-btn" id="logoutBtn">退出登录</button>
+        </div>
+
+        <div class="bottom-nav">
+            <div class="nav-item active" id="navHome">
+                <i class="fas fa-home"></i>
+                <span>首页</span>
+            </div>
+            <div class="nav-item" id="navOrders">
+                <i class="fas fa-shopping-bag"></i>
+                <span>订单</span>
+            </div>
+            <div class="nav-item" id="navProfile">
+                <i class="fas fa-user"></i>
+                <span>我的</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            initLoginCheck();
+            initSwiper();
+            initNav();
+            initOrderTabs();
+            initServiceClick();
+            initLogout();
+        });
+
+        function initLoginCheck() {
+            const token = localStorage.getItem('loginToken');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+        }
+
+        function initSwiper() {
+            try {
+                const swiper = new Swiper('.swiper-container', {
+                    loop: true,
+                    autoplay: {
+                        delay: 4000,
+                        disableOnInteraction: false,
+                        pauseOnMouseEnter: true,
+                    },
+                    pagination: {
+                        el: '.swiper-pagination',
+                        clickable: true,
+                    },
+                    navigation: {
+                        nextEl: '.swiper-button-next',
+                        prevEl: '.swiper-button-prev',
+                    },
+                    effect: 'slide',
+                    speed: 600,
+                    grabCursor: true,
+                    slidesPerView: 1,
+                    spaceBetween: 0,
+                    breakpoints: {
+                        320: { slidesPerView: 1 },
+                        480: { slidesPerView: 1 },
+                        768: { slidesPerView: 1 },
+                    },
+                });
+            } catch (error) {
+                console.error('Swiper initialization error:', error);
+            }
+        }
+
+        function initNav() {
+            const navItems = document.querySelectorAll('.nav-item');
+
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const pageId = this.id.replace('nav', '').toLowerCase();
+                    
+                    if (pageId === 'orders') {
+                        window.location.href = 'orders.html';
+                        return;
+                    }
+
+                    if (pageId === 'profile') {
+                        window.location.href = 'profile.html';
+                        return;
+                    }
+
+                    navItems.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+
+                    const pages = {
+                        home: document.querySelector('.main-content:first-child'),
+                        profile: document.getElementById('profilePage')
+                    };
+
+                    Object.keys(pages).forEach(key => {
+                        pages[key].style.display = key === pageId ? 'block' : 'none';
+                    });
+                });
+            });
+        }
+
+        function initOrderTabs() {
+            const tabs = document.querySelectorAll('.order-tab');
+            const lists = {
+                all: document.getElementById('allOrders'),
+                pending: document.getElementById('pendingOrders'),
+                service: document.getElementById('serviceOrders'),
+                completed: document.getElementById('completedOrders')
+            };
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+
+                    const tabId = this.dataset.tab;
+                    Object.keys(lists).forEach(key => {
+                        lists[key].classList.remove('active');
+                    });
+                    lists[tabId].classList.add('active');
+                });
+            });
+        }
+
+        function initServiceClick() {
+            const serviceItems = document.querySelectorAll('.service-item');
+            serviceItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const serviceType = this.dataset.service;
+                    if (serviceType === 'cooking') {
+                        window.location.href = 'cooking_order.html';
+                    } else if (serviceType === 'pet') {
+                        window.location.href = 'pet_order.html';
+                    } else {
+                        window.location.href = `service_order.html?service=${serviceType}`;
+                    }
+                });
+            });
+        }
+
+        function initLogout() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function() {
+                    showWarning('确定要退出登录吗？', {
+                        callback: function(confirmed) {
+                            if (confirmed) {
+                                localStorage.removeItem('loginToken');
+                                localStorage.removeItem('username');
+                                window.location.href = 'login.html';
+                            }
+                        }
+                    });
+                });
+            }
+        }
+    </script>
+    <script src="components/modal.js"></script>
+</body>
+</html>

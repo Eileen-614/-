@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的 - 上门服务</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <link rel="stylesheet" href="components/modal.css">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #48bb78;
+            --warning-color: #ed8936;
+            --danger-color: #fc8181;
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --text-muted: #a0aec0;
+            --bg-white: #ffffff;
+            --bg-light: #f7fafc;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --shadow-sm: 0 2px 15px rgba(0,0,0,0.06);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; min-height: 100vh; }
+
+        .header {
+            position: fixed; top: 0; left: 0; right: 0;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            padding: 12px 16px;
+            display: flex; align-items: center; gap: 14px;
+            z-index: 100;
+            padding-top: calc(12px + env(safe-area-inset-top));
+        }
+
+        .back-btn {
+            width: 36px; height: 36px;
+            background: rgba(255,255,255,0.2); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            font-size: 18px; color: white;
+        }
+
+        .header-title { font-size: 17px; font-weight: 600; color: white; }
+
+        .main-content {
+            padding: 20px;
+            padding-top: calc(70px + env(safe-area-inset-top));
+            padding-bottom: calc(80px + env(safe-area-inset-bottom));
+        }
+
+        .user-card {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border-radius: var(--radius-xl);
+            padding: 30px 24px;
+            margin-bottom: 16px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .user-card::before {
+            content: '';
+            position: absolute;
+            top: -50px; right: -50px;
+            width: 150px; height: 150px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .user-card::after {
+            content: '';
+            position: absolute;
+            bottom: -30px; left: -30px;
+            width: 100px; height: 100px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 50%;
+        }
+
+        .user-avatar {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            border: 3px solid rgba(255,255,255,0.3);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .user-name {
+            font-size: 20px; font-weight: 600; margin-bottom: 6px; position: relative; z-index: 1;
+        }
+
+        .user-role {
+            font-size: 14px; opacity: 0.8; position: relative; z-index: 1;
+        }
+
+        .user-stats {
+            display: flex; justify-content: space-around; margin-top: 24px; position: relative; z-index: 1;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px; font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 12px; opacity: 0.8; margin-top: 4px;
+        }
+
+        .section {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .section-title {
+            font-size: 16px; font-weight: 600; color: var(--text-primary);
+            margin-bottom: 16px; padding-left: 4px;
+            position: relative;
+        }
+
+        .section-title::before {
+            content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+            width: 4px; height: 16px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border-radius: 2px;
+        }
+
+        .info-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-row:hover {
+            background: var(--bg-light);
+            margin: 0 -20px;
+            padding: 14px 20px;
+            border-radius: var(--radius-md);
+        }
+
+        .info-left {
+            display: flex; align-items: center; gap: 14px;
+        }
+
+        .info-icon {
+            width: 28px; height: 28px;
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+
+        .info-icon.order { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%); }
+        .info-icon.coupon { background: linear-gradient(135deg, #ffeaa7 0%, #ffd966 100%); color: var(--text-primary); }
+        .info-icon.address { background: linear-gradient(135deg, #4ecdc4 0%, #44a3a0 100%); }
+        .info-icon.favorite { background: linear-gradient(135deg, #dda0dd 0%, #c98fc9 100%); }
+        .info-icon.history { background: linear-gradient(135deg, #74b9ff 0%, #5fa8ed 100%); }
+        .info-icon.setting { background: linear-gradient(135deg, #a29bfe 0%, #8f85ee 100%); }
+        .info-icon.logout { background: linear-gradient(135deg, #fc8181 0%, #f56565 100%); }
+
+        .info-text {
+            font-size: 15px; color: var(--text-primary); font-weight: 500;
+        }
+
+        .info-right {
+            display: flex; align-items: center; gap: 6px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .info-right i {
+            font-size: 14px;
+            transition: transform 0.3s ease;
+        }
+
+        .info-row:hover .info-right i {
+            transform: translateX(4px);
+        }
+
+        .logout-btn {
+            width: 100%;
+            margin-top: 12px;
+            padding: 15px;
+            background: rgba(252, 129, 129, 0.1);
+            color: var(--danger-color);
+            border: none;
+            border-radius: var(--radius-lg);
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(252, 129, 129, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .logout-btn:active {
+            transform: translateY(0);
+        }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: var(--bg-white);
+            display: flex; justify-content: space-around; align-items: center;
+            padding: 10px 0;
+            padding-bottom: calc(10px + env(safe-area-inset-bottom));
+            box-shadow: 0 -2px 20px rgba(0,0,0,0.05);
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            padding: 6px 20px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--text-muted);
+            position: relative;
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-item.active i {
+            transform: scale(1.1);
+        }
+
+        .nav-item span {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 10px 16px;
+            }
+
+            .main-content {
+                padding: 12px;
+                padding-top: calc(65px + env(safe-area-inset-top));
+            }
+
+            .user-card {
+                padding: 24px 20px;
+            }
+
+            .user-avatar {
+                width: 70px; height: 70px;
+                font-size: 28px;
+            }
+
+            .user-name {
+                font-size: 18px;
+            }
+
+            .stat-value {
+                font-size: 18px;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .main-content {
+                max-width: 500px;
+                margin: 0 auto;
+            }
+
+            .bottom-nav {
+                max-width: 500px;
+                left: 50%;
+                transform: translateX(-50%);
+                border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+                box-shadow: 0 -4px 25px rgba(0,0,0,0.08);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="back-btn" onclick="goBack()"><i class="fas fa-arrow-left"></i></div>
+        <span class="header-title">我的</span>
+    </div>
+
+    <div class="main-content">
+        <div class="user-card">
+            <div class="user-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="user-name" id="userName">用户昵称</div>
+            <div class="user-role">普通会员</div>
+            <div class="user-stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="orderCount">0</div>
+                    <div class="stat-label">全部订单</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="couponCount">0</div>
+                    <div class="stat-label">优惠券</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="favoriteCount">0</div>
+                    <div class="stat-label">收藏</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3 class="section-title">账户信息</h3>
+            <div class="info-row" onclick="goOrders()">
+                <div class="info-left">
+                    <div class="info-icon order"><i class="fas fa-shopping-bag"></i></div>
+                    <span class="info-text">我的订单</span>
+                </div>
+                <div class="info-right">
+                    <span>查看全部</span>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+            </div>
+            <div class="info-row" onclick="goCoupons()">
+                <div class="info-left">
+                    <div class="info-icon coupon"><i class="fas fa-ticket-alt"></i></div>
+                    <span class="info-text">优惠券</span>
+                </div>
+                <div class="info-right">
+                    <span>领取优惠</span>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+            </div>
+            <div class="info-row" onclick="goAddresses()">
+                <div class="info-left">
+                    <div class="info-icon address"><i class="fas fa-map-marker-alt"></i></div>
+                    <span class="info-text">收货地址</span>
+                </div>
+                <div class="info-right">
+                    <span>管理地址</span>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+            </div>
+            <div class="info-row" onclick="goFavorites()">
+                <div class="info-left">
+                    <div class="info-icon favorite"><i class="fas fa-heart"></i></div>
+                    <span class="info-text">我的收藏</span>
+                </div>
+                <div class="info-right">
+                    <span>查看收藏</span>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+            </div>
+            <div class="info-row" onclick="goHistory()">
+                <div class="info-left">
+                    <div class="info-icon history"><i class="fas fa-history"></i></div>
+                    <span class="info-text">浏览历史</span>
+                </div>
+                <div class="info-right">
+                    <span>查看记录</span>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3 class="section-title">设置</h3>
+            <div class="info-row" onclick="goSettings()">
+                <div class="info-left">
+                    <div class="info-icon setting"><i class="fas fa-cog"></i></div>
+                    <span class="info-text">账号设置</span>
+                </div>
+                <div class="info-right">
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+            </div>
+            <button class="logout-btn" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>退出登录</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="goHome()">
+            <i class="fas fa-home"></i>
+            <span>首页</span>
+        </div>
+        <div class="nav-item" onclick="goOrders()">
+            <i class="fas fa-shopping-bag"></i>
+            <span>订单</span>
+        </div>
+        <div class="nav-item active">
+            <i class="fas fa-user"></i>
+            <span>我的</span>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            initUserInfo();
+            initLogout();
+        });
+
+        function initUserInfo() {
+            const username = localStorage.getItem('username') || '用户昵称';
+            document.getElementById('userName').textContent = username;
+        }
+
+        function initLogout() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function() {
+                    showWarning('是否退出登录？', {
+                        title: '提示',
+                        primaryText: '是',
+                        secondaryText: '否',
+                        callback: function(confirmed) {
+                            if (confirmed) {
+                                localStorage.removeItem('loginToken');
+                                localStorage.removeItem('username');
+                                localStorage.removeItem('userId');
+                                window.location.href = 'login.html';
+                            }
+                        }
+                    });
+                });
+            }
+        }
+
+        function goBack() {
+            window.history.back();
+        }
+
+        function goHome() {
+            window.location.href = 'dashboard.html';
+        }
+
+        function goOrders() {
+            window.location.href = 'orders.html';
+        }
+
+        function goCoupons() {
+            showInfo('优惠券功能即将上线，敬请期待！');
+        }
+
+        function goAddresses() {
+            showInfo('地址管理功能即将上线，敬请期待！');
+        }
+
+        function goFavorites() {
+            showInfo('收藏功能即将上线，敬请期待！');
+        }
+
+        function goHistory() {
+            showInfo('浏览历史功能即将上线，敬请期待！');
+        }
+
+        function goSettings() {
+            showInfo('设置功能即将上线，敬请期待！');
+        }
+    </script>
+    <script src="components/modal.js"></script>
+</body>
+</html>

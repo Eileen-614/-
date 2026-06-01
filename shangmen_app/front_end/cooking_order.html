@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>上门做饭 - 服务预约</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <link rel="stylesheet" href="components/modal.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-color: #ff6b6b;
+            --secondary-color: #ee5a5a;
+            --success-color: #48bb78;
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --bg-light: #fff5f5;
+            --bg-white: #ffffff;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+        }
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(180deg, #fff5f5 0%, #f7fafc 100%);
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            padding: 16px 20px;
+            padding-top: calc(16px + env(safe-area-inset-top));
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 2px 10px rgba(238, 90, 90, 0.3);
+        }
+        .back-btn {
+            width: 36px; height: 36px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 18px;
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.3); }
+        .header-title { color: white; font-size: 18px; font-weight: 600; }
+        .form-container { padding: 20px; padding-bottom: 100px; }
+        .form-section {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .section-title {
+            font-size: 16px; font-weight: 600; color: var(--text-primary);
+            margin-bottom: 16px; padding-left: 4px;
+            position: relative;
+        }
+        .section-title::before {
+            content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+            width: 4px; height: 16px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border-radius: 2px;
+        }
+        .service-header {
+            display: flex; align-items: center; gap: 14px;
+            padding: 16px; background: linear-gradient(135deg, rgba(255,107,107,0.1) 0%, rgba(238,90,90,0.1) 100%);
+            border-radius: var(--radius-md);
+            margin-bottom: 16px;
+        }
+        .service-icon {
+            width: 50px; height: 50px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border-radius: var(--radius-md);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; color: white;
+        }
+        .service-info { flex: 1; }
+        .service-name { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+        .service-desc { font-size: 13px; color: var(--text-secondary); }
+        .service-price { font-size: 18px; font-weight: 700; color: var(--primary-color); }
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block; font-size: 14px; font-weight: 500; color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        .form-group.required label::after { content: '*'; color: var(--primary-color); margin-left: 4px; }
+        .form-control {
+            width: 100%; padding: 14px 16px;
+            border: 2px solid #e2e8f0; border-radius: var(--radius-md);
+            font-size: 15px; color: var(--text-primary);
+            transition: all 0.3s ease; outline: none;
+            background: #f7fafc;
+        }
+        .form-control:focus {
+            border-color: var(--primary-color);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(255,107,107,0.1);
+        }
+        .form-control.error { border-color: var(--primary-color); background: #fff5f5; }
+        .error-message {
+            color: var(--primary-color); font-size: 12px; margin-top: 6px;
+            display: none; align-items: center; gap: 4px;
+        }
+        .error-message.show { display: flex; }
+        .radio-group { display: flex; flex-wrap: wrap; gap: 12px; }
+        .radio-item {
+            display: flex; align-items: center; gap: 8px;
+            padding: 12px 16px; background: #f7fafc;
+            border: 2px solid #e2e8f0; border-radius: var(--radius-md);
+            cursor: pointer; transition: all 0.3s ease;
+            min-width: calc(50% - 6px); justify-content: center;
+        }
+        .radio-item.selected {
+            border-color: var(--primary-color);
+            background: rgba(255,107,107,0.08);
+        }
+        .radio-item input { display: none; }
+        .radio-item .radio-icon {
+            width: 20px; height: 20px;
+            border: 2px solid #a0aec0; border-radius: 50%;
+            position: relative;
+        }
+        .radio-item.selected .radio-icon { border-color: var(--primary-color); }
+        .radio-item.selected .radio-icon::after {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px; height: 10px;
+            background: var(--primary-color); border-radius: 50%;
+        }
+        .checkbox-group { display: flex; flex-wrap: wrap; gap: 10px; }
+        .checkbox-item {
+            display: flex; align-items: center; gap: 8px;
+            padding: 10px 14px; background: #f7fafc;
+            border: 2px solid #e2e8f0; border-radius: 8px;
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        .checkbox-item.selected {
+            border-color: var(--primary-color);
+            background: rgba(255,107,107,0.08);
+        }
+        .checkbox-item input { display: none; }
+        .checkbox-item .checkbox-icon {
+            width: 18px; height: 18px;
+            border: 2px solid #a0aec0; border-radius: 4px;
+            position: relative;
+        }
+        .checkbox-item.selected .checkbox-icon {
+            border-color: var(--primary-color); background: var(--primary-color);
+        }
+        .checkbox-item.selected .checkbox-icon::after {
+            content: ''; position: absolute; top: 2px; left: 5px;
+            width: 5px; height: 10px;
+            border: solid white; border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+        .time-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .time-slot {
+            padding: 12px 8px; text-align: center;
+            background: #f7fafc; border: 2px solid #e2e8f0;
+            border-radius: 8px; cursor: pointer;
+            font-size: 13px; color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+        .time-slot.selected {
+            border-color: var(--primary-color);
+            background: rgba(255,107,107,0.08);
+            color: var(--primary-color); font-weight: 500;
+        }
+        .submit-btn {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            padding: 16px 20px;
+            padding-bottom: calc(16px + env(safe-area-inset-bottom));
+            background: white; box-shadow: 0 -2px 15px rgba(0,0,0,0.05);
+        }
+        .btn-submit {
+            width: 100%; padding: 16px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white; border: none; border-radius: var(--radius-lg);
+            font-size: 16px; font-weight: 600;
+            cursor: pointer; transition: all 0.3s ease;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255,107,107,0.4); }
+        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .loading {
+            display: inline-block; width: 20px; height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top: 2px solid white;
+            border-radius: 50%; animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .success-modal {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1000; opacity: 0; visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .success-modal.show { opacity: 1; visibility: visible; }
+        .success-content {
+            background: white; border-radius: 20px;
+            padding: 40px 30px; text-align: center;
+            max-width: 320px; width: 90%;
+            transform: scale(0.9); transition: transform 0.3s ease;
+        }
+        .success-modal.show .success-content { transform: scale(1); }
+        .success-icon {
+            width: 70px; height: 70px;
+            background: linear-gradient(135deg, var(--success-color) 0%, #38a169 100%);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px; font-size: 36px; color: white;
+        }
+        .success-title { font-size: 18px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
+        .success-desc { font-size: 14px; color: var(--text-secondary); margin-bottom: 24px; }
+        .success-order { font-size: 13px; color: #a0aec0; margin-bottom: 24px; }
+        .success-order span { color: var(--primary-color); font-weight: 600; }
+        .btn-back {
+            padding: 12px 40px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white; border: none; border-radius: var(--radius-md);
+            font-size: 15px; font-weight: 500; cursor: pointer;
+        }
+        .date-picker-wrapper { position: relative; }
+        .date-picker-wrapper::after {
+            content: ''; position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+            width: 20px; height: 20px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a0aec0' stroke-width='2'%3E%3Crect x='3' y='4' width='18' height='18' rx='2' ry='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E") no-repeat center;
+            background-size: 20px; pointer-events: none;
+        }
+        @media (max-width: 480px) {
+            .time-slots { grid-template-columns: repeat(2, 1fr); }
+        }
+        .address-select-wrapper { position: relative; }
+        .address-select {
+            padding-right: 50px;
+            appearance: none;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a0aec0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+            background-size: 16px;
+        }
+        .address-add-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-title { font-size: 18px; font-weight: 600; color: var(--text-primary); }
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #f7fafc;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #718096;
+        }
+        .modal-body { padding: 20px; }
+        .modal-footer {
+            padding: 16px 20px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 12px;
+        }
+        .btn-secondary {
+            flex: 1;
+            padding: 12px;
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .btn-primary {
+            flex: 2;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            border-radius: var(--radius-md);
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .is-default-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .is-default-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="back-btn" onclick="goBack()"><i class="fas fa-arrow-left"></i></div>
+        <span class="header-title">上门做饭</span>
+    </div>
+
+    <div class="form-container">
+        <div class="form-section">
+            <div class="service-header">
+                <div class="service-icon"><i class="fas fa-utensils"></i></div>
+                <div class="service-info">
+                    <div class="service-name">专业厨师上门烹饪</div>
+                    <div class="service-desc">新鲜食材 · 现场制作 · 美味可口</div>
+                </div>
+                <div class="service-price">¥158</div>
+            </div>
+
+            <h3 class="section-title">联系信息</h3>
+            <div class="form-group required">
+                <label for="user_name">联系人姓名</label>
+                <input type="text" id="user_name" class="form-control" placeholder="请输入姓名">
+                <div class="error-message" id="user_name_error"></div>
+            </div>
+            <div class="form-group required">
+                <label for="phone">联系电话</label>
+                <input type="tel" id="phone" class="form-control" placeholder="请输入手机号">
+                <div class="error-message" id="phone_error"></div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3 class="section-title">服务地址</h3>
+            <div class="form-group required">
+                <label for="address_select">选择地址</label>
+                <div class="address-select-wrapper">
+                    <select id="address_select" class="form-control address-select">
+                        <option value="">请选择地址</option>
+                    </select>
+                    <div class="address-add-btn" onclick="showAddAddressModal()">+</div>
+                </div>
+                <div class="error-message" id="address_error"></div>
+            </div>
+            <div class="form-group">
+                <label for="address">小区/楼栋</label>
+                <input type="text" id="address" class="form-control" placeholder="请输入小区名称和楼栋号">
+            </div>
+            <div class="form-group">
+                <label for="address_detail">详细地址</label>
+                <input type="text" id="address_detail" class="form-control" placeholder="请输入具体门牌号">
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3 class="section-title">预约时间</h3>
+            <div class="form-group required">
+                <label for="booking_date">预约日期</label>
+                <div class="date-picker-wrapper">
+                    <input type="date" id="booking_date" class="form-control">
+                </div>
+                <div class="error-message" id="booking_date_error"></div>
+            </div>
+            <div class="form-group required">
+                <label>预约时段</label>
+                <div class="time-slots" id="time_slots">
+                    <div class="time-slot" data-time="09:00-11:00">09:00-11:00</div>
+                    <div class="time-slot" data-time="11:00-13:00">11:00-13:00</div>
+                    <div class="time-slot" data-time="14:00-16:00">14:00-16:00</div>
+                    <div class="time-slot" data-time="16:00-18:00">16:00-18:00</div>
+                    <div class="time-slot" data-time="18:00-20:00">18:00-20:00</div>
+                    <div class="time-slot" data-time="20:00-22:00">20:00-22:00</div>
+                </div>
+                <div class="error-message" id="booking_time_error"></div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3 class="section-title">烹饪偏好</h3>
+            <div class="form-group">
+                <label>菜系选择</label>
+                <div class="radio-group">
+                    <div class="radio-item" data-value="chinese">
+                        <input type="radio" name="cuisine" value="chinese" id="cuisine_chinese">
+                        <div class="radio-icon"></div>
+                        <label for="cuisine_chinese">中式</label>
+                    </div>
+                    <div class="radio-item" data-value="western">
+                        <input type="radio" name="cuisine" value="western" id="cuisine_western">
+                        <div class="radio-icon"></div>
+                        <label for="cuisine_western">西式</label>
+                    </div>
+                    <div class="radio-item" data-value="japanese">
+                        <input type="radio" name="cuisine" value="japanese" id="cuisine_japanese">
+                        <div class="radio-icon"></div>
+                        <label for="cuisine_japanese">日式</label>
+                    </div>
+                    <div class="radio-item" data-value="korean">
+                        <input type="radio" name="cuisine" value="korean" id="cuisine_korean">
+                        <div class="radio-icon"></div>
+                        <label for="cuisine_korean">韩式</label>
+                    </div>
+                </div>
+                <div class="error-message" id="cuisine_error"></div>
+            </div>
+            <div class="form-group">
+                <label>菜品数量</label>
+                <div class="radio-group">
+                    <div class="radio-item" data-value="2"><input type="radio" name="dish_count" value="2" id="dish_2"><div class="radio-icon"></div><label for="dish_2">2道菜</label></div>
+                    <div class="radio-item" data-value="3"><input type="radio" name="dish_count" value="3" id="dish_3"><div class="radio-icon"></div><label for="dish_3">3道菜</label></div>
+                    <div class="radio-item" data-value="4"><input type="radio" name="dish_count" value="4" id="dish_4"><div class="radio-icon"></div><label for="dish_4">4道菜</label></div>
+                    <div class="radio-item" data-value="5"><input type="radio" name="dish_count" value="5" id="dish_5"><div class="radio-icon"></div><label for="dish_5">5道菜</label></div>
+                </div>
+                <div class="error-message" id="dish_count_error"></div>
+            </div>
+            <div class="form-group">
+                <label>口味偏好</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item"><input type="checkbox" name="flavor" value="spicy" id="flavor_spicy"><div class="checkbox-icon"></div><label for="flavor_spicy">微辣</label></div>
+                    <div class="checkbox-item"><input type="checkbox" name="flavor" value="sweet" id="flavor_sweet"><div class="checkbox-icon"></div><label for="flavor_sweet">偏甜</label></div>
+                    <div class="checkbox-item"><input type="checkbox" name="flavor" value="light" id="flavor_light"><div class="checkbox-icon"></div><label for="flavor_light">清淡</label></div>
+                    <div class="checkbox-item"><input type="checkbox" name="flavor" value="vegetarian" id="flavor_vegetarian"><div class="checkbox-icon"></div><label for="flavor_vegetarian">素食</label></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="special_request">特殊要求</label>
+                <textarea id="special_request" class="form-control" rows="3" placeholder="请描述您的特殊饮食要求或过敏信息"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="submit-btn">
+        <button class="btn-submit" id="submitBtn">
+            <span class="loading" style="display: none;"></span>
+            <span>立即预约 ¥158</span>
+        </button>
+    </div>
+
+    <div class="success-modal" id="successModal">
+        <div class="success-content">
+            <div class="success-icon"><i class="fas fa-check"></i></div>
+            <div class="success-title">预约成功</div>
+            <div class="success-desc">您的上门做饭服务订单已提交</div>
+            <div class="success-order">订单编号：<span id="orderNumber"></span></div>
+            <button class="btn-back" onclick="goBack()">返回首页</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="addressModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title">添加新地址</span>
+                <button class="modal-close" onclick="hideAddAddressModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="modal_name">收货人姓名</label>
+                    <input type="text" id="modal_name" class="form-control" placeholder="请输入姓名">
+                </div>
+                <div class="form-group">
+                    <label for="modal_phone">联系电话</label>
+                    <input type="tel" id="modal_phone" class="form-control" placeholder="请输入手机号">
+                </div>
+                <div class="form-group">
+                    <label for="modal_province">省份</label>
+                    <input type="text" id="modal_province" class="form-control" placeholder="请输入省份">
+                </div>
+                <div class="form-group">
+                    <label for="modal_city">城市</label>
+                    <input type="text" id="modal_city" class="form-control" placeholder="请输入城市">
+                </div>
+                <div class="form-group">
+                    <label for="modal_district">区/县</label>
+                    <input type="text" id="modal_district" class="form-control" placeholder="请输入区/县">
+                </div>
+                <div class="form-group">
+                    <label for="modal_address">小区/楼栋</label>
+                    <input type="text" id="modal_address" class="form-control" placeholder="请输入小区名称和楼栋号">
+                </div>
+                <div class="form-group">
+                    <label for="modal_detail">详细地址</label>
+                    <input type="text" id="modal_detail" class="form-control" placeholder="请输入具体门牌号">
+                </div>
+                <label class="is-default-label">
+                    <input type="checkbox" id="modal_default">
+                    <span>设为默认地址</span>
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="hideAddAddressModal()">取消</button>
+                <button class="btn-primary" onclick="saveAddress()">保存地址</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedTime = '';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initControls();
+            initSubmit();
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('booking_date').min = today;
+        });
+
+        function initControls() {
+            document.querySelectorAll('.radio-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    this.closest('.radio-group').querySelectorAll('.radio-item').forEach(i => i.classList.remove('selected'));
+                    this.classList.add('selected');
+                    this.querySelector('input').checked = true;
+                });
+            });
+
+            document.querySelectorAll('.checkbox-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const checkbox = this.querySelector('input');
+                    checkbox.checked = !checkbox.checked;
+                    this.classList.toggle('selected', checkbox.checked);
+                });
+            });
+
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.addEventListener('click', function() {
+                    document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedTime = this.dataset.time;
+                });
+            });
+        }
+
+        function initSubmit() {
+            document.getElementById('submitBtn').addEventListener('click', async function() {
+                if (!validateForm()) return;
+
+                const btn = this;
+                btn.disabled = true;
+                btn.querySelector('.loading').style.display = 'inline-block';
+                btn.querySelector('span:last-child').textContent = '提交中...';
+
+                try {
+                    const orderData = collectFormData();
+                    const response = await fetch('http://localhost:8000/api/order', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(orderData)
+                    });
+
+                    const result = await response.json();
+                    if (result.success) {
+                        document.getElementById('orderNumber').textContent = result.order_id;
+                        document.getElementById('successModal').classList.add('show');
+                    } else {
+                        showError(result.message || '提交失败');
+                    }
+                } catch (error) {
+                    showError('网络错误，请稍后重试');
+                } finally {
+                    btn.disabled = false;
+                    btn.querySelector('.loading').style.display = 'none';
+                    btn.querySelector('span:last-child').textContent = '立即预约 ¥158';
+                }
+            });
+        }
+
+        function validateForm() {
+            let isValid = true;
+            document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+            document.querySelectorAll('.form-control').forEach(el => el.classList.remove('error'));
+
+            const user_name = document.getElementById('user_name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const address = document.getElementById('address').value.trim();
+            const booking_date = document.getElementById('booking_date').value;
+            const cuisine = document.querySelector('input[name="cuisine"]:checked');
+            const dish_count = document.querySelector('input[name="dish_count"]:checked');
+
+            if (!user_name) { showError('user_name_error', '请输入联系人姓名'); isValid = false; }
+            if (!phone) { showError('phone_error', '请输入联系电话'); isValid = false; }
+            else if (!/^1[3-9]\d{9}$/.test(phone)) { showError('phone_error', '请输入正确的手机号'); isValid = false; }
+            if (!address) { showError('address_error', '请输入服务地址'); isValid = false; }
+            if (!booking_date) { showError('booking_date_error', '请选择预约日期'); isValid = false; }
+            if (!selectedTime) { showError('booking_time_error', '请选择预约时段'); isValid = false; }
+            if (!cuisine) { showError('cuisine_error', '请选择菜系'); isValid = false; }
+            if (!dish_count) { showError('dish_count_error', '请选择菜品数量'); isValid = false; }
+
+            return isValid;
+        }
+
+        function showError(id, msg) {
+            document.getElementById(id).textContent = msg;
+            document.getElementById(id).classList.add('show');
+            document.getElementById(id.replace('_error', '')).classList.add('error');
+        }
+
+        function collectFormData() {
+            return {
+                user_id: localStorage.getItem('userId') || 'guest',
+                service_type: 'cooking',
+                user_name: document.getElementById('user_name').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                address: document.getElementById('address').value.trim(),
+                address_detail: document.getElementById('address_detail').value.trim(),
+                booking_time: document.getElementById('booking_date').value + ' ' + selectedTime,
+                price: '158',
+                payment_status: 'pending',
+                order_status: 'pending',
+                service_data: {
+                    cuisine: document.querySelector('input[name="cuisine"]:checked')?.value || '',
+                    dish_count: document.querySelector('input[name="dish_count"]:checked')?.value || '',
+                    flavors: Array.from(document.querySelectorAll('input[name="flavor"]:checked')).map(el => el.value),
+                    special_request: document.getElementById('special_request').value.trim()
+                }
+            };
+        }
+
+        function goBack() { window.location.href = 'dashboard.html'; }
+
+        async function loadAddresses() {
+            try {
+                const userId = localStorage.getItem('userId') || 'guest';
+                const response = await fetch(`http://localhost:8000/api/addresses/${userId}`);
+                const result = await response.json();
+                if (result.success && result.data.length > 0) {
+                    const select = document.getElementById('address_select');
+                    select.innerHTML = '<option value="">请选择地址</option>';
+                    result.data.forEach(addr => {
+                        const option = document.createElement('option');
+                        option.value = addr.addr_id;
+                        option.textContent = addr.address || (addr.province + addr.city + addr.district + addr.detail);
+                        if (addr.is_default === '1') {
+                            option.selected = true;
+                            fillAddressForm(addr);
+                        }
+                        select.appendChild(option);
+                    });
+                    select.addEventListener('change', function() {
+                        if (this.value) {
+                            const addr = result.data.find(a => a.addr_id === this.value);
+                            if (addr) fillAddressForm(addr);
+                        } else {
+                            clearAddressForm();
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('加载地址失败:', error);
+            }
+        }
+
+        function fillAddressForm(addr) {
+            document.getElementById('user_name').value = addr.name || '';
+            document.getElementById('phone').value = addr.phone || '';
+            document.getElementById('address').value = addr.address || '';
+            document.getElementById('address_detail').value = addr.detail || '';
+        }
+
+        function clearAddressForm() {
+            document.getElementById('address').value = '';
+            document.getElementById('address_detail').value = '';
+        }
+
+        function showAddAddressModal() {
+            document.getElementById('addressModal').classList.add('show');
+        }
+
+        function hideAddAddressModal() {
+            document.getElementById('addressModal').classList.remove('show');
+            document.querySelectorAll('#addressModal .form-control').forEach(el => el.value = '');
+            document.getElementById('modal_default').checked = false;
+        }
+
+        async function saveAddress() {
+            const addrData = {
+                user_id: localStorage.getItem('userId') || 'guest',
+                name: document.getElementById('modal_name').value.trim(),
+                phone: document.getElementById('modal_phone').value.trim(),
+                province: document.getElementById('modal_province').value.trim(),
+                city: document.getElementById('modal_city').value.trim(),
+                district: document.getElementById('modal_district').value.trim(),
+                address: document.getElementById('modal_address').value.trim(),
+                detail: document.getElementById('modal_detail').value.trim(),
+                is_default: document.getElementById('modal_default').checked ? '1' : '0'
+            };
+
+            if (!addrData.name || !addrData.phone || !addrData.address) {
+                showError('请填写必要信息（姓名、电话、地址）');
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8000/api/address', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(addrData)
+                });
+                const result = await response.json();
+                if (result.success) {
+                    showSuccess('地址添加成功', {
+                        callback: function() {
+                            hideAddAddressModal();
+                            loadAddresses();
+                        }
+                    });
+                } else {
+                    showError(result.message || '添加失败');
+                }
+            } catch (error) {
+                showError('网络错误，请稍后重试');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAddresses();
+        });
+    </script>
+    <script src="components/modal.js"></script>
+</body>
+</html>
